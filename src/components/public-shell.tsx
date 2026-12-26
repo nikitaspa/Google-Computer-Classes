@@ -74,6 +74,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               {more && <div className="popover">{extra.map(nav)}</div>}
             </div>
             {nav('contact')}
+            {nav('login')}
             <a className="login" href={APP.call}>
               <Phone size={17} /> Call us
             </a>
@@ -113,7 +114,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div>
             <strong>Resources</strong>
             {extra.filter((s) => !['faculty', 'gallery'].includes(s)).map(nav)}
-            <Link href="/login">Local tools</Link>
+            <Link href="/login">Portal sign in</Link>
           </div>
           <div>
             <strong>Visit the centre</strong>

@@ -30,6 +30,6 @@ export default function Page({ params: { section, slug } }: Props) {
   }
   if (section === 'events' && slug === 'java-full-stack')
     return <PublicPage section={section} slug={slug} />;
-  if (section !== 'verify-certificate' && !detail(section, slug)) notFound();
+  if (!['verify-certificate','courses','blog'].includes(section)) notFound();
   return <PublicPage key={slug} section={section} slug={slug} />;
 }

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { Account, ChangePassword, Verify, Enquiry } from './forms';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -20,9 +20,14 @@ import {
 } from 'lucide-react';
 import { courses, articles, pages, courseGroups, featuredSlugs } from '@/lib/catalog';
 import { APP } from '@/constants/app';
-import { useWorkspace } from '@/lib/workspace';
+import { useCourses, usePosts } from '@/lib/workspace';
 type Course = (typeof courses)[number];
+export function CourseCount() {
+  const list = useCourses();
+  return <>{list.length}</>;
+}
 function CourseOptions() {
+  const courses = useCourses();
   return (
     <>
       {courseGroups.map((g) => (
@@ -59,6 +64,7 @@ function Cards({ items, compact = false }: { items: Course[]; compact?: boolean 
   );
 }
 export function CourseGrid({ limit }: { limit?: number }) {
+  const courses = useCourses();
   const [query, setQuery] = useState(''),
     [category, setCategory] = useState(''),
     [count, show] = useState(limit);
@@ -199,9 +205,11 @@ export function Visit() {
   );
 }
 export function Guides() {
+  const posts = usePosts('blog');
+  const guides = posts?.map((p) => ({ title: p.name, slug: p.slug, tag: 'Read guide' })) || articles;
   return (
     <div className="grid three">
-      {articles.map((a) => (
+      {guides.map((a) => (
         <Link className="card" key={a.slug} href={'/blog/' + a.slug}>
           <BookOpen />
           <h3>{a.title}</h3>
@@ -211,12 +219,12 @@ export function Guides() {
     </div>
   );
 }
-function Contact() {
+function Contact({ admission = false }: { admission?: boolean }) {
+  const courses = useCourses();
   const [selected, choose] = useState(''),
     [message, write] = useState('Please share the fees, course duration and next batch timings.');
   useEffect(() => {
-    const requested = new URLSearchParams(location.search).get('course');
-    choose(courses.find((c) => c.slug === requested)?.slug || '');
+    choose(new URLSearchParams(location.search).get('course') || '');
   }, []);
   const course = courses.find((c) => c.slug === selected);
   const body = [
@@ -230,7 +238,7 @@ function Contact() {
     <div className="grid two">
       <div>
         <h2>Speak to the centre</h2>
-        <p>Call to discuss your goals, or prepare a message and send it through WhatsApp.</p>
+        <p>Submit the form to the centre, call us, or send a WhatsApp message.</p>
         <div className="stack">
           <a className="link" href={APP.call}>
             <Phone />
@@ -257,8 +265,12 @@ function Contact() {
           Your question
           <textarea maxLength={900} rows={4} value={message} onChange={(e) => write(e.target.value)} />
         </label>
+        <Enquiry key={selected} admission={admission} courseId={course?.id} message={message} />
+        {courses.length > 0 && !courses[0].id && (
+          <p>Connecting to the course catalogue. You can also contact the centre on WhatsApp.</p>
+        )}
         <a
-          className="btn"
+          className="btn outline"
           href={APP.whatsapp + '?text=' + encodeURIComponent(body)}
           target="_blank"
           rel="noreferrer"
@@ -271,44 +283,8 @@ function Contact() {
     </div>
   );
 }
-function LocalProfile() {
-  const { save } = useWorkspace(),
-    router = useRouter();
-  return (
-    <form
-      className="card narrow stack"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const c = courses.find((c) => c.slug === f.get('course'));
-        if (!c) return;
-        save('profile', [
-          {
-            id: 'local',
-            name: String(f.get('name')).trim() || 'Study overview',
-            detail: c.title,
-            status: 'Active',
-          },
-        ]);
-        router.push('/student/courses');
-      }}
-    >
-      <p>Choose a course to revisit on this device. This does not enrol you at the centre.</p>
-      <label>
-        Nickname (optional)
-        <input name="name" maxLength={50} />
-      </label>
-      <label>
-        Course
-        <select name="course">
-          <CourseOptions />
-        </select>
-      </label>
-      <button className="btn">Save on this device</button>
-    </form>
-  );
-}
 function CourseDetail({ course: c }: { course: Course }) {
+  const courses = useCourses();
   const java = c.slug === 'full-stack-java';
   return (
     <>
@@ -345,7 +321,9 @@ function CourseDetail({ course: c }: { course: Course }) {
       <div className="related">
         <h2>Explore more courses</h2>
         <Cards
-          items={courses.filter((other) => other.category === c.category && other !== c).slice(0, 3)}
+          items={courses
+            .filter((other) => other.category === c.category && other.slug !== c.slug)
+            .slice(0, 3)}
         />
       </div>
     </>
@@ -368,47 +346,33 @@ function Directors() {
   );
 }
 function Content({ section, slug }: { section: string; slug?: string }) {
+  const courses = useCourses();
+  const published = usePosts(section === 'faculty' ? 'instructors' : section);
   const course = courses.find((c) => c.slug === slug);
-  if (section === 'courses') return course ? <CourseDetail course={course} /> : <CourseGrid />;
-  if (section === 'contact' || section === 'admissions') return <Contact />;
-  if (section === 'register') return <LocalProfile />;
-  if (section === 'login')
-    return (
-      <div className="card narrow stack">
-        <p>
-          These tools save changes only in this browser. They are separate from centre records. Anyone
-          using this browser can see the saved information.
-        </p>
-        {[
-          ['Student', 'student'],
-          ['Faculty', 'faculty/dashboard'],
-          ['Administration', 'admin'],
-          ['Choose a study course', 'register'],
-        ].map(([name, path]) => (
-          <Link className="link" key={path} href={'/' + path}>
-            {name}
-            <ArrowRight />
-          </Link>
-        ))}
-        <Link className="btn small" href="/contact">
-          Contact the centre
-        </Link>
-      </div>
+  if (section === 'courses')
+    return course ? (
+      <CourseDetail course={course} />
+    ) : slug ? (
+      <Link className="link" href="/courses">
+        Browse available courses
+      </Link>
+    ) : (
+      <CourseGrid />
     );
-  if (section === 'verify-certificate')
+  if (section === 'contact' || section === 'admissions')
+    return <Contact admission={section === 'admissions'} />;
+  if (section === 'register' || section === 'login') return <Account signup={section === 'register'} />;
+  if (section === 'reset-password') return <ChangePassword />;
+  if (section === 'forgot-password')
     return (
-      <article className="card narrow">
-        <h2>Check with the issuing centre</h2>
-        <p>
-          Call Google Computer Classes with your certificate number. Only the centre can confirm whether
-          a certificate was issued.
-        </p>
-        <a className="btn" href={APP.call}>
-          <Phone />
+      <div className="card narrow">
+        <p>Contact the centre to confirm your identity and request a password reset.</p>
+        <a className="link" href={APP.call}>
           {APP.phone}
         </a>
-      </article>
+      </div>
     );
+  if (section === 'verify-certificate') return <Verify number={slug} />;
   if (section === 'about')
     return (
       <>
@@ -419,10 +383,21 @@ function Content({ section, slug }: { section: string; slug?: string }) {
         </div>
       </>
     );
-  if (section === 'faculty') return <Directors />;
+  if (section === 'faculty')
+    return (
+      <>
+        <h2>Our directors</h2>
+        <Directors />
+      </>
+    );
   if (section === 'gallery') return <Visit />;
   if (section === 'blog') {
-    const a = articles.find((a) => a.slug === slug);
+    const post = published?.find((a) => a.slug === slug);
+    const a = post
+      ? { tag: 'Learning guide', text: post.detail.split('\n\n') }
+      : published
+        ? null
+        : articles.find((a) => a.slug === slug);
     return a ? (
       <article className="reading">
         <div className="kicker">{a.tag}</div>
@@ -506,6 +481,9 @@ function Content({ section, slug }: { section: string; slug?: string }) {
   return <Contact />;
 }
 export function PublicPage({ section, slug }: { section: string; slug?: string }) {
+  const courses = useCourses();
+  const posts = usePosts(section === 'faculty' ? 'instructors' : section);
+  const post = posts?.find((p) => p.slug === slug);
   const item = (section === 'courses' ? courses : section === 'blog' ? articles : []).find(
     (c) => c.slug === slug,
   );
@@ -521,7 +499,7 @@ export function PublicPage({ section, slug }: { section: string; slug?: string }
           ) : (
             <div className="kicker">{APP.name}</div>
           )}
-          <h1>{item?.title || pages[section]}</h1>
+          <h1>{post?.name || item?.title || pages[section]}</h1>
           {item && 'summary' in item && <p>{item.summary}</p>}
           {section === 'courses' && !item && (
             <p>Compare {courses.length} courses in computer applications, programming, design and IT.</p>
@@ -529,6 +507,26 @@ export function PublicPage({ section, slug }: { section: string; slug?: string }
         </div>
       </section>
       <div className="wrap block">
+        {section !== 'blog' && !slug && !!posts?.length && (
+          <div className="grid three tw-mb-8">
+            {posts.map((p) => (
+              <article key={p.id} className="card">
+                {p.image && (
+                  <Image
+                    width={520}
+                    height={320}
+                    unoptimized
+                    className="rounded"
+                    src={p.image}
+                    alt={p.name}
+                  />
+                )}
+                <h3>{p.name}</h3>
+                <p className="pre">{p.detail}</p>
+              </article>
+            ))}
+          </div>
+        )}
         <Content section={section} slug={slug} />
       </div>
       {['about', 'courses', 'faculty', 'projects', 'testimonials', 'gallery', 'blog', 'events'].includes(

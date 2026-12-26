@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, MapPin, MessageCircle, ArrowUpRight, Check, Star } from 'lucide-react';
-import { CourseGrid, Visit, Invite, Guides } from '@/components/catalogue';
+import { CourseGrid, Visit, Invite, Guides, CourseCount } from '@/components/catalogue';
 import { APP } from '@/constants/app';
-import { courses } from '@/lib/catalog';
+
 export default function Home() {
   const structured = {
     '@context': 'https://schema.org',
@@ -40,7 +40,7 @@ export default function Home() {
               skills <em>by doing.</em>
             </h1>
             <p>
-              From your first spreadsheet to a full-stack app, explore {courses.length} computer and IT
+              From your first spreadsheet to a full-stack app, explore <CourseCount /> computer and IT
               courses at Google Computer Classes.
             </p>
             <div className="actions">
@@ -75,7 +75,7 @@ export default function Home() {
             <h2>Find your course</h2>
           </div>
           <Link className="link" href="/courses">
-            All {courses.length} courses <ArrowRight />
+            All <CourseCount /> courses <ArrowRight />
           </Link>
         </div>
         <CourseGrid limit={4} />

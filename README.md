@@ -1,21 +1,22 @@
 # Google Computer Classes
 
-Next.js frontend for the training centre in Jhumri Telaiya. Use Node 22, run `npm ci` and `npm run dev`, then open http://localhost:3000.
+Next.js, TypeScript, React, Tailwind CSS, React Hook Form, Zod and TanStack Query. The API is in the sibling google-computer-classes-api directory. Start that service first using its README.
 
-## Publishing information
+## Run locally
 
-The public site uses the 22 course titles provided by the centre. Edit `src/lib/catalog.ts` for course topics, practice exercises and learning guides. Exercises are study suggestions. Check the course content with instructors before publishing it as an official syllabus.
+Use Node 22. Run `npm ci` on a fresh checkout and `npm run dev`. Open http://localhost:3000. The default API origin is http://127.0.0.1:8000. Override API_ORIGIN before starting the development server or building for production. Next.js forwards /api/v1 and /sanctum/csrf-cookie to Laravel. Set the frontend host and port in the API's SANCTUM_STATEFUL_DOMAINS.
 
-Business information in `src/constants/app.ts` was checked against [the Google listing](https://share.google/41iGzLf4xYuSEDeBO) on 26 December 2026. The rating is a dated snapshot. The centre photo in `public/kandhway-complex.jpg` comes from that listing. The sign shows the directors and roles. The Java course information comes from the owner’s 2 August 2026 announcement. The laptop artwork is an original AI-generated illustration. The logo was supplied by the centre.
+- /contact and /admissions submit to the centre. WhatsApp is an independent alternative that requires the visitor to send their message.
+- /register requests student access. An administrator approves the student separately from the admission application.
+- /login opens the correct dashboard for the account. /reset-password changes a known password. Forgotten passwords require a centre-assisted reset.
+- Certificate verification uses the complete UUID. Files are available only after generation by the Redis worker.
+- No browser-local demo records are imported. The initial public course list and guides are bundled for static rendering. TanStack Query reads the active catalogue and published content from Laravel. Keep the bundled catalogue aligned with the API seed file when changing the original public content.
+- Existing custom CSS is retained. Tailwind utilities use the tw- prefix with preflight disabled.
 
-The site links to Google for current hours, photos and reviews. Confirm fees, durations and batch schedules directly with the centre. Enquiries are prepared in the browser and require the visitor to press Send in WhatsApp. No message or application is saved by the site. Verify the messaging account before launch.
+## Content
 
-## Local tools
-
-The workspace at `/login` is a set of browser-local tools. There is no authentication, student database, certificate registry, payment system or cross-device sync. Keep personal, financial and official records out of these tools. The public site is independent of browser edits. The new local storage key is `gcc.local-workspace.v2`. Older demonstration data is left untouched and is never read by the new version.
+The public catalogue covers the 22 courses supplied by the centre. The course exercises are learning suggestions. Confirm the syllabus with instructors before publishing it as official. The business information in src/constants/app.ts was checked against [the Google listing](https://share.google/41iGzLf4xYuSEDeBO) on 26 December 2026. The centre photo and Java announcement come from the listing. The laptop artwork is AI-generated and the logo was supplied by the centre.
 
 ## Checks
 
-Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. Serve the build using `npm start`. Development and production output go to `.next` and `.next-build` respectively.
-
-With the server running, use `npm test` or `npm test -- http://127.0.0.1:3001` to check all declared routes and course links.
+Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. Serve production using `npm start`. Development and production output go to .next and .next-build respectively. With the web server running use `npm test` or `npm test -- http://127.0.0.1:3001` to check all declared routes and course links.
