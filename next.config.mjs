@@ -13,6 +13,6 @@ export default function config(phase) {
         })),
       };
     },
-    distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next' : '.next-build',
+    ...(phase === PHASE_DEVELOPMENT_SERVER ? { distDir: '.next-dev' } : {}),
   };
 }

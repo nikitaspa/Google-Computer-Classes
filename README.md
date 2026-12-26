@@ -19,4 +19,10 @@ The public catalogue covers the 22 courses supplied by the centre. The course ex
 
 ## Checks
 
-Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. Serve production using `npm start`. Development and production output go to .next and .next-build respectively. With the web server running use `npm test` or `npm test -- http://127.0.0.1:3001` to check all declared routes and course links.
+Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. Serve production using `npm start`. Development and production output go to `.next-dev` and `.next` respectively. With the web server running use `npm test` or `npm test -- http://127.0.0.1:3001` to check all declared routes and course links.
+
+## Vercel
+
+Use the directory containing this package.json as the project root. Select Next.js and leave the build command and output directory overrides disabled. The production build creates `.next/BUILD_ID`.
+
+Set `API_ORIGIN` to the deployed Laravel HTTPS origin without a trailing slash or `/api/v1`. Add the frontend hostname to Laravel's `SANCTUM_STATEFUL_DOMAINS`. Redeploy after changing the origin because the build embeds it in the rewrites.
